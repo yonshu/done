@@ -2,6 +2,7 @@ import React from "react";
 import Image from "next/image";
 import { Button } from "./ui/button";
 import LocationImage from "./LocationImage";
+import { Consular } from "@/types";
 
 const LocationOverview = ({ title, rating, description, image }: Consular) => {
   return (
