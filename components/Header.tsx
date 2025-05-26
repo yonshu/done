@@ -16,7 +16,7 @@ const Header = () => {
             action={async () => {
               "use server";
 
-              await signOut();
+              await signOut( {redirectTo: "/sign-in" });
             }}
             className="mb-10"
           >

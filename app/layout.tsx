@@ -24,9 +24,9 @@ const bebasNeue = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "PeraYürüyüş",
+  title: "Pera Yürüyüş",
   description:
-    "PeraYürüyüş ile tarşihde gezinin",
+    "Pera Yürüyüş ile tarihte gezinin",
 };
 
 const RootLayout = async ({ children }: { children: ReactNode }) => {
