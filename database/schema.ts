@@ -33,7 +33,7 @@ export const locations = pgTable("locations", {
   id: uuid("id").notNull().primaryKey().defaultRandom().unique(),
   title: varchar("title", { length: 255 }).notNull(),
   rating: integer("rating").notNull(),
-  coverUrl: text("image_url").notNull(),
+  imageUrl: text("image_url").notNull(),
   description: text("description").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
@@ -43,7 +43,7 @@ export const visitedLocations = pgTable("visited_locations", {
   userId: uuid("user_id")
     .references(() => users.id)
     .notNull(),
-  locationId: uuid("locations_id")
+  locationId: uuid("location_id")
     .references(() => locations.id)
     .notNull(),
   visitedDate: timestamp("visited_date", { withTimezone: true })

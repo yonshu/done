@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
+
 import localFont from "next/font/local";
 import { ReactNode } from "react";
+import { SessionProvider } from "next-auth/react";
+import { auth } from "@/auth";
+import { Toaster } from "sonner";
 
 const ibmPlexSans = localFont({
   src: [
@@ -22,19 +26,23 @@ const bebasNeue = localFont({
 export const metadata: Metadata = {
   title: "PeraYürüyüş",
   description:
-    "PeraYürüyüş is a pocket-sized walking site for history lovers.",
+    "PeraYürüyüş ile tarşihde gezinin",
 };
 
 const RootLayout = async ({ children }: { children: ReactNode }) => {
+  const session = await auth();
 
   return (
     <html lang="en">
+      <SessionProvider session={session}>
         <body
           className={`${ibmPlexSans.className} ${bebasNeue.variable} antialiased`}
         >
           {children}
 
+          <Toaster />
         </body>
+      </SessionProvider>
     </html>
   );
 };

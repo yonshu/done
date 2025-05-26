@@ -1,67 +1,64 @@
-import { NextAuthOptions } from "next-auth";
+import NextAuth, { User } from "next-auth";
+import { compare } from "bcryptjs";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { db } from "@/database/drizzle";
 import { users } from "@/database/schema";
 import { eq } from "drizzle-orm";
-import { compare } from "bcryptjs";
 
-export const authOptions: NextAuthOptions = {
+export const { handlers, signIn, signOut, auth } = NextAuth({
+  session: {
+    strategy: "jwt",
+  },
   providers: [
     CredentialsProvider({
-      name: "credentials",
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" },
-      },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
-          throw new Error("Invalid credentials");
+          return null;
         }
 
         const user = await db
           .select()
           .from(users)
-          .where(eq(users.email, credentials.email))
+          .where(eq(users.email, credentials.email.toString()))
           .limit(1);
 
-        if (!user[0]) {
-          throw new Error("User not found");
-        }
+        if (user.length === 0) return null;
 
-        const isValid = await compare(credentials.password, user[0].password);
+        const isPasswordValid = await compare(
+          credentials.password.toString(),
+          user[0].password,
+        );
 
-        if (!isValid) {
-          throw new Error("Invalid password");
-        }
+        if (!isPasswordValid) return null;
 
         return {
-          id: user[0].id,
+          id: user[0].id.toString(),
           email: user[0].email,
           name: user[0].fullName,
-        };
+        } as User;
       },
     }),
   ],
   pages: {
     signIn: "/sign-in",
   },
-  session: {
-    strategy: "jwt",
-  },
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
+        token.name = user.name;
       }
+
       return token;
     },
     async session({ session, token }) {
-      if (token) {
+      if (session.user) {
         session.user.id = token.id as string;
+        session.user.name = token.name as string;
       }
+
       return session;
     },
   },
-};
-
-export { signIn, signOut, auth } from "next-auth"; 
+  secret: process.env.NEXTAUTH_SECRET, // 🔥 EKLENDİ
+});

@@ -1,4 +1,4 @@
-import dummyBooks from "../dummybooks.json";
+import consular from "../consular.json";
 import ImageKit from "imagekit";
 import { locations } from "@/database/schema";
 import { neon } from "@neondatabase/serverless";
@@ -38,17 +38,12 @@ const seed = async () => {
   console.log("Seeding data...");
 
   try {
-    for (const book of dummyBooks) {
-      const coverUrl = (await uploadToImageKit(
-        book.coverUrl,
-        `${locations.title}.jpg`,
-        "/locations/images",
-      )) as string;
-
-      await db.insert(locations).values({
+    for (const book of consular) {
+      const location = {
         ...book,
-        coverUrl,
-      });
+        imageUrl: book.image, // assuming the image URL is stored in the `image` property
+      };
+      await db.insert(locations).values(location);
     }
 
     console.log("Data seeded successfully!");
