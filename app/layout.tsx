@@ -25,8 +25,7 @@ const bebasNeue = localFont({
 
 export const metadata: Metadata = {
   title: "Pera Yürüyüş",
-  description:
-    "Pera Yürüyüş ile tarihte gezinin",
+  description: "Pera Yürüyüş ile tarihte gezinin",
 };
 
 const RootLayout = async ({ children }: { children: ReactNode }) => {
@@ -35,10 +34,13 @@ const RootLayout = async ({ children }: { children: ReactNode }) => {
   return (
     <html lang="en">
       <SessionProvider session={session}>
-        <body
-          className={`${ibmPlexSans.className} ${bebasNeue.variable} antialiased`}
-        >
+        <body className={`${ibmPlexSans.className} ${bebasNeue.variable} antialiased`}>
           {children}
+
+          {/* Footer */}
+          <footer className="w-full border-t text-center text-sm text-gray-500 py-4">
+            &copy; 2025 - Pera Yürüyüş {" "}
+          </footer>
 
           <Toaster />
         </body>
@@ -48,3 +50,4 @@ const RootLayout = async ({ children }: { children: ReactNode }) => {
 };
 
 export default RootLayout;
+

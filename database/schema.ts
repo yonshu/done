@@ -1,7 +1,6 @@
 import {
   varchar,
   uuid,
-  integer,
   text,
   pgTable,
   date,
@@ -32,9 +31,15 @@ export const users = pgTable("users", {
 export const locations = pgTable("locations", {
   id: uuid("id").notNull().primaryKey().defaultRandom().unique(),
   title: varchar("title", { length: 255 }).notNull(),
-  rating: integer("rating").notNull(),
+  madeBy: varchar("made_by", { length: 255 }).notNull(),
+  architectural: varchar("architectural", { length: 255 }).notNull(),
+  yearOfProd: varchar("yearOfProd", { length: 255 }).notNull(),
+  architecturalStyle: varchar("architectural_style", { length: 255 }).notNull(),
+  originalUSe: varchar("original_use", { length: 255 }).notNull(),
+  todaysUse: varchar("todays_use", { length: 255 }).notNull(),
   imageUrl: text("image_url").notNull(),
   description: text("description").notNull(),
+  detailed: text("detailed"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
 

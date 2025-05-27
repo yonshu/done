@@ -10,12 +10,18 @@ export const visitedCons = async (params: VisitedConsularParams) => {
 
   try {
     const location = await db
-      .select({ ratings: locations.rating })
+      .select()
       .from(locations)
       .where(eq(locations.id, consularId))
       .limit(1);
 
-    if (!location.length || location[0].ratings <= 0) {
+    const visited = await db
+      .select()
+      .from(visitedLocations)
+      .where(eq(visitedLocations.locationId, consularId))
+      .limit(1);
+
+    if (!location.length || visited.length > 0) {
       return {
         success: false,
         lerror: "Location has been visited before",
