@@ -2,11 +2,11 @@ import React, { ReactNode } from "react";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 
-import "@/styles/admin.css";
-import "@/components/ui/Header";
 import { db } from "@/database/drizzle";
 import { users } from "@/database/schema";
 import { eq } from "drizzle-orm";
+import Header from "@/components/admin/Header";
+import Sidebar from "@/components/admin/Sidebar";
 
 const Layout = async ({ children }: { children: ReactNode }) => {
   const session = await auth();
@@ -24,14 +24,12 @@ const Layout = async ({ children }: { children: ReactNode }) => {
 
   return (
     <main className="flex min-h-screen w-full flex-row">
-      {/* yorum satırı
-       <Sidebar session={session} />
+      <Sidebar session={session} />
 
       <div className="admin-container">
         <Header session={session} />
         {children}
-      </div> 
-      yorum satırı kapama */}
+      </div>
     </main>
   );
 };
