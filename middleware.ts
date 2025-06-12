@@ -6,7 +6,7 @@ import { auth } from '@/auth';
 export async function middleware(request: NextRequest) {
   const session = await auth();
 
-  // Eğer kullanıcı giriş yapmamışsa ve ana sayfaya erişmeye çalışıyorsa
+  // If user is not signed in and trying to access protected routes
   if (!session && request.nextUrl.pathname === '/') {
     return NextResponse.redirect(new URL('/sign-in', request.url));
   }
@@ -14,7 +14,7 @@ export async function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 
-// Middleware'in hangi yollarda çalışacağını belirtin
+// Configure which routes to run middleware on
 export const config = {
-  matcher: ['/'],
+  matcher: ['/', '/admin/:path*'],
 };

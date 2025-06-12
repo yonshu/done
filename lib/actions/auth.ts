@@ -17,38 +17,42 @@ import { hash } from "bcryptjs";
  *
  * @param params - An object containing the user's email and password.
  * @returns An object indicating the success or failure of the operation, and an error message if applicable.
- *
- * This function performs the following:
- * 1. Retrieves the client's IP address from the request headers and applies rate limiting.
- * 2. If rate limiting fails, redirects the client to the "/too-fast" page.
- * 3. Signs in the user using the provided credentials.
- * 4. Logs and returns an error message in case of failure at any step.
  */
 export const signInWithCredentials = async (
   params: Pick<AuthCredentials, "email" | "password">,
 ) => {
   const { email, password } = params;
 
-  const ip = (await headers()).get("x-forwarded-for") || "127.0.0.1";
-  const { success } = await ratelimit.limit(ip);
-
-  if (!success) return redirect("/too-fast");
-
   try {
+    const ip = (await headers()).get("x-forwarded-for") || "127.0.0.1";
+    const { success } = await ratelimit.limit(ip);
+
+    if (!success) {
+      console.error("Rate limit exceeded for IP:", ip);
+      return redirect("/too-fast");
+    }
+
     const result = await signIn("credentials", {
       email,
       password,
       redirect: false,
+      callbackUrl: "/",
     });
 
-    if (result?.error) {
+    if (!result) {
+      console.error("No response received from signIn");
+      return { success: false, error: "No response from authentication provider" };
+    }
+
+    if (result.error) {
+      console.error("Authentication error:", result.error);
       return { success: false, error: result.error };
     }
 
     return { success: true };
   } catch (error) {
-    console.log(error, "Signin error");
-    return { success: false, error: "Signin error" };
+    console.error("SignIn threw an unexpected error:", error);
+    return { success: false, error: "Signin error (fetch failed or internal server error)" };
   }
 };
 
@@ -57,37 +61,23 @@ export const signInWithCredentials = async (
  *
  * @param params - An object containing the user's full name, email, and password.
  * @returns An object indicating the success or failure of the operation, and an error message if applicable.
- *
- * This function performs the following:
- * 1. Retrieves the client's IP address from the request headers and applies rate limiting.
- * 2. Checks if a user with the provided email already exists in the database.
- * 3. Hashes the user's password and stores the new user details in the database.
- * 4. Triggers an onboarding workflow for the new user.
- * 5. Attempts to sign in the new user using the provided credentials.
- * 6. Logs and returns an error message in case of failure at any step.
  */
-
 export const signUp = async (params: AuthCredentials) => {
   const { fullName, email, password } = params;
 
-  const ip = (await headers()).get("x-forwarded-for") || "127.0.0.1";
-  const { success } = await ratelimit.limit(ip);
-
-  if (!success) return redirect("/too-fast");
-
-  const existingUser = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, email))
-    .limit(1);
-
-  if (existingUser.length > 0) {
-    return { success: false, error: "User already exists" };
-  }
-
-  const hashedPassword = await hash(password, 10);
-
   try {
+    const existingUser = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+
+    if (existingUser.length > 0) {
+      return { success: false, error: "User already exists" };
+    }
+
+    const hashedPassword = await hash(password, 10);
+
     await db.insert(users).values({
       fullName,
       email,
@@ -101,14 +91,16 @@ export const signUp = async (params: AuthCredentials) => {
         fullName,
       },
     });
-    console.log("url", URL);
-    
 
-    await signInWithCredentials({ email, password });
+    const signInResult = await signInWithCredentials({ email, password });
+
+    if (!signInResult.success) {
+      return { success: false, error: signInResult.error || "Signin after registration failed" };
+    }
 
     return { success: true };
   } catch (error) {
-    console.log(error, "Signup error");
+    console.error("Signup error:", error);
     return { success: false, error: "Signup error" };
   }
 };

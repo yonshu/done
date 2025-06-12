@@ -4,6 +4,7 @@ import { locations } from "@/database/schema";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import { config } from "dotenv";
+import { eq } from "drizzle-orm";
 
 config({ path: ".env.local" });
 
@@ -38,10 +39,26 @@ const seed = async () => {
   console.log("Seeding data...");
 
   try {
-    for (const book of consular) {
+    for (const loc of consular) {
+      const imageUrl = await uploadToImageKit(loc.image, `${loc.id}-${loc.title}`, "consulars");
+
+      // Veritabanından mevcut lokasyonu kontrol et
+      const existingLocation = await db.select().from(locations).where(eq(locations.title, loc.title)).limit(1);
+
+      if (!existingLocation.length) {
+        console.warn(`Detaylar bulunamadı: ${loc.title}`);
+        continue;
+      }
+
       const location = {
-        ...book,
-        imageUrl: book.image, // assuming the image URL is stored in the `image` property
+        ...loc,
+        imageUrl: imageUrl || loc.image,
+        madeBy: existingLocation[0].madeBy,
+        architectural: existingLocation[0].architectural,
+        yearOfProd: existingLocation[0].yearOfProd,
+        architecturalStyle: existingLocation[0].architecturalStyle,
+        originalUSe: existingLocation[0].originalUSe,
+        todaysUse: existingLocation[0].todaysUse,
       };
       await db.insert(locations).values(location);
     }

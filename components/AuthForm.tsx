@@ -27,7 +27,7 @@ import { useRouter } from "next/navigation";
 interface Props<T extends FieldValues> {
   schema: ZodType<T>;
   defaultValues: T;
-  onSubmit: (data: T) => Promise<{ success: boolean; error?: string }>;
+  onSubmit: (data: T) => Promise<{ success: boolean; error?: string; url?: string }>;
   type: "SIGN_IN" | "SIGN_UP";
 }
 
@@ -47,21 +47,33 @@ const AuthForm = <T extends FieldValues>({
   });
 
   const handleSubmit: SubmitHandler<T> = async (data: T) => {
-    const result = await onSubmit(data);
+    try {
+      const result = await onSubmit(data);
 
-    if (result.success) {
-      toast({
-        title: "Success",
-        description: isSignIn
-          ? "You have successfully signed in."
-          : "You have successfully signed up.",
-      });
+      if (result.success) {
+        toast({
+          title: "Success",
+          description: isSignIn
+            ? "You have successfully signed in."
+            : "You have successfully signed up.",
+        });
 
-      router.push("/");
-    } else {
+        if (result.url) {
+          router.push(result.url);
+        } else {
+          router.push("/");
+        }
+      } else {
+        toast({
+          title: `Error ${isSignIn ? "signing in" : "signing up"}`,
+          description: result.error ?? "An error occurred.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
       toast({
         title: `Error ${isSignIn ? "signing in" : "signing up"}`,
-        description: result.error ?? "An error occurred.",
+        description: error instanceof Error ? error.message : "An unexpected error occurred",
         variant: "destructive",
       });
     }
@@ -118,4 +130,5 @@ const AuthForm = <T extends FieldValues>({
     </div>
   );
 };
+
 export default AuthForm;
