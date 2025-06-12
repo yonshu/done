@@ -12,19 +12,21 @@ const Sidebar = ({ session }: { session: Session }) => {
   const pathname = usePathname();
 
   return (
-    <div className="admin-sidebar">
+    <div className="admin-sidebar w-80 min-w-[320px] bg-white shadow-md flex flex-col justify-between h-screen px-4 py-6">
       <div>
-        <div className="logo">
+        {/* Logo */}
+        <div className="flex items-center gap-2 px-2">
           <Image
             src="/icons/admin/logo.svg"
             alt="logo"
             height={37}
             width={37}
           />
-          <h1>BookWise</h1>
+          <h1 className="text-lg font-bold text-primary">PeraYürüyüş</h1>
         </div>
 
-        <div className="mt-10 flex flex-col gap-5">
+        {/* Links */}
+        <div className="mt-10 flex flex-col gap-4">
           {adminSideBarLinks.map((link) => {
             const isSelected =
               (link.route !== "/admin" &&
@@ -36,8 +38,8 @@ const Sidebar = ({ session }: { session: Session }) => {
               <Link href={link.route} key={link.route}>
                 <div
                   className={cn(
-                    "link",
-                    isSelected && "bg-primary-admin shadow-sm",
+                    "flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 transition-all",
+                    isSelected && "bg-black text-white shadow"
                   )}
                 >
                   <div className="relative size-5">
@@ -45,11 +47,10 @@ const Sidebar = ({ session }: { session: Session }) => {
                       src={link.img}
                       alt="icon"
                       fill
-                      className={`${isSelected ? "brightness-0 invert" : ""}  object-contain`}
+                      className={`${isSelected ? "brightness-0 invert" : ""} object-contain`}
                     />
                   </div>
-
-                  <p className={cn(isSelected ? "text-white" : "text-dark")}>
+                  <p className={cn(isSelected ? "text-white" : "text-gray-800")}>
                     {link.text}
                   </p>
                 </div>
@@ -59,9 +60,10 @@ const Sidebar = ({ session }: { session: Session }) => {
         </div>
       </div>
 
-      <div className="user">
+      {/* User Info */}
+      <div className="flex items-center gap-3 px-4 mt-6">
         <Avatar>
-          <AvatarFallback className="bg-amber-100">
+          <AvatarFallback className="bg-amber-100 text-primary font-semibold">
             {getInitials(session?.user?.name || "IN")}
           </AvatarFallback>
         </Avatar>

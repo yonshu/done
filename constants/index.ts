@@ -24,20 +24,11 @@ export const adminSideBarLinks = [
     text: "All Users",
   },
   {
-    img: "/icons/admin/consular.svg", // Kitaplar yerine konsolosluk simgesi
-    route: "/admin/consulars",
-    text: "All Consulars",  // Kitaplar yerine konsolosluklar
+    img: "/icons/admin/location.svg",
+    route: "/admin/locations",
+    text: "All Locations",  // "Borrow Requests" yerine "Visited Locations"
   },
-  {
-    img: "/icons/admin/bookmark.svg",
-    route: "/admin/visited",
-    text: "Visited Locations",  // "Borrow Requests" yerine "Visited Locations"
-  },
-  {
-    img: "/icons/admin/user.svg",
-    route: "/admin/account-requests",
-    text: "Account Requests",
-  },
+
 ];
 
 export const FIELD_NAMES = {
