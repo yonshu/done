@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { adminSideBarLinks } from "@/constants";
 import Link from "next/link";
 import { cn, getInitials } from "@/lib/utils";
 import { usePathname } from "next/navigation";
@@ -29,7 +28,19 @@ const Sidebar = ({ session }: { session: Session }) => {
 
         {/* Links */}
         <div className="mt-10 flex flex-col gap-4">
-          {adminSideBarLinks.map((link) => {
+          {/* Normal linkler */}
+          {[
+            {
+              text: "Home",
+              route: "/admin",
+              img: "/icons/admin/home.svg",
+            },
+            {
+              text: "All Users",
+              route: "/admin/users",
+              img: "/icons/admin/users.svg",
+            },
+          ].map((link) => {
             const isSelected =
               (link.route !== "/admin" &&
                 pathname.includes(link.route) &&
@@ -59,6 +70,35 @@ const Sidebar = ({ session }: { session: Session }) => {
               </Link>
             );
           })}
+
+          {/* All Locations + Dropdown */}
+          <div className="relative group">
+            <div
+              className={cn(
+                "flex items-center gap-3 px-4 py-2 rounded-md hover:bg-gray-100 transition-all cursor-pointer"
+              )}
+            >
+              <div className="relative size-5">
+                <Image
+                  src="/icons/admin/location.svg"
+                  alt="icon"
+                  fill
+                  className="object-contain"
+                />
+              </div>
+              <p className="text-gray-800">All Locations</p>
+            </div>
+
+            {/* Dropdown menu (hover ile görünür) */}
+            <div className="absolute left-full top-0 ml-2 w-40 bg-white border shadow-md rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10">
+              <Link href="/admin/locations/istanbul">
+                <div className="px-4 py-2 text-sm hover:bg-gray-100">İstanbul</div>
+              </Link>
+              <Link href="/admin/locations/ankara">
+                <div className="px-4 py-2 text-sm hover:bg-gray-100">Ankara</div>
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -76,7 +116,7 @@ const Sidebar = ({ session }: { session: Session }) => {
             <p className="text-xs text-light-500">{session?.user?.email}</p>
           </div>
         </div>
-        
+
         <form action={logoutAction}>
           <Button variant="outline" size="sm" className="h-8">
             Logout
