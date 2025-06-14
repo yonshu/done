@@ -1,35 +1,23 @@
-import LocationList from "@/components/LocationList";
-import LocationOverview from "@/components/LocationOverview";
-import { db } from "@/database/drizzle";
-import { locations } from "@/database/schema";
+"use client";
 
-export default async function Home() {
-  const allLocations = await db.select().from(locations);
-  const firstLocation = allLocations[0];
+import { usePathname } from "next/navigation";
+import PeraMap from "../../components/PeraMap";
+// import PeraMap from "../_components/PeraMap";
 
-  // Eğer hiç veri yoksa boş ekran dön
-  if (!firstLocation) {
-    return <p>No location data available.</p>;
-  }
-
-  // Açıklamayı 255 karaktere sınırla
-  const truncatedFirstLocation = {
-    ...firstLocation,
-    description:
-      firstLocation.description && firstLocation.description.length > 255
-        ? firstLocation.description.substring(0, 255) + "..."
-        : firstLocation.description,
-  };
+const Home = () => {
+  const pathname = usePathname();
 
   return (
     <>
-      <LocationOverview {...truncatedFirstLocation} />
-
-      <LocationList
-        title="Other Locations"
-        locations={allLocations}
-        containerClassName="mt-28"
-      />
+      {pathname === "/" && <PeraMap />}
+      {pathname === "/route1" && (
+        <div>Şu anda Pera/Beyoğlu, Istanbul sayfasındasınız</div>
+      )}
+      {pathname === "/route2" && (
+        <div>Şu anda Kavaklıdere, Çankaya, Ankara sayfasındasınız</div>
+      )}
     </>
   );
-}
+};
+
+export default Home;
