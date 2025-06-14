@@ -3,7 +3,6 @@
 import { AuthCredentials } from "@/types";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import ratelimit from "../ratelimit";
 import { workflowClient } from "@/lib/workflow";
 import config from "@/lib/config";
@@ -29,14 +28,13 @@ export const signInWithCredentials = async (
 
     if (!success) {
       console.error("Rate limit exceeded for IP:", ip);
-      return redirect("/too-fast");
+      return { success: false, error: "Too many requests" };
     }
 
     const result = await signIn("credentials", {
       email,
       password,
       redirect: false,
-      callbackUrl: "/",
     });
 
     if (!result) {
@@ -49,10 +47,35 @@ export const signInWithCredentials = async (
       return { success: false, error: result.error };
     }
 
-    return { success: true };
+    // Kullanıcı rolünü kontrol et
+    const user = await db
+      .select({
+        id: users.id,
+        email: users.email,
+        role: users.role
+      })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+
+    if (user.length === 0) {
+      return { success: false, error: "User not found" };
+    }
+
+    // Rol bazlı yönlendirme URL'lerini döndür
+    if (user[0].role === "ADMIN") {
+      console.log("Redirecting to admin page");
+      return { success: true, redirectUrl: "/admin/" };
+    } else {
+      console.log("Redirecting to home page");
+      return { success: true, redirectUrl: "/" };
+    }
   } catch (error) {
     console.error("SignIn threw an unexpected error:", error);
-    return { success: false, error: "Signin error (fetch failed or internal server error)" };
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Signin error (fetch failed or internal server error)" 
+    };
   }
 };
 
@@ -65,19 +88,19 @@ export const signInWithCredentials = async (
 export const signUp = async (params: AuthCredentials) => {
   const { fullName, email, password } = params;
 
+  const existingUser = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1);
+
+  if (existingUser.length > 0) {
+    return { success: false, error: "User already exists" };
+  }
+
+  const hashedPassword = await hash(password, 10);
+
   try {
-    const existingUser = await db
-      .select()
-      .from(users)
-      .where(eq(users.email, email))
-      .limit(1);
-
-    if (existingUser.length > 0) {
-      return { success: false, error: "User already exists" };
-    }
-
-    const hashedPassword = await hash(password, 10);
-
     await db.insert(users).values({
       fullName,
       email,
@@ -98,9 +121,33 @@ export const signUp = async (params: AuthCredentials) => {
       return { success: false, error: signInResult.error || "Signin after registration failed" };
     }
 
-    return { success: true };
+    // Kullanıcı rolünü kontrol et ve yönlendirme URL'sini döndür
+    const user = await db
+      .select({
+        id: users.id,
+        email: users.email,
+        role: users.role
+      })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+
+    if (user.length === 0) {
+      return { success: false, error: "User not found" };
+    }
+
+    console.log("User role after signup:", user[0].role); // Debug için rol bilgisini logla
+
+    if (user[0].role === "ADMIN") {
+      return { success: true, redirectUrl: "/admin/" };
+    } else {
+      return { success: true, redirectUrl: "/" };
+    }
   } catch (error) {
     console.error("Signup error:", error);
-    return { success: false, error: "Signup error" };
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Signup error"
+    };
   }
 };

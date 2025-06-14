@@ -7,6 +7,8 @@ import { cn, getInitials } from "@/lib/utils";
 import { usePathname } from "next/navigation";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Session } from "next-auth";
+import { Button } from "@/components/ui/button";
+import { logoutAction } from "@/app/(auth)/actions/auth";
 
 const Sidebar = ({ session }: { session: Session }) => {
   const pathname = usePathname();
@@ -22,7 +24,7 @@ const Sidebar = ({ session }: { session: Session }) => {
             height={37}
             width={37}
           />
-          <h1 className="text-lg font-bold text-primary">PeraYürüyüş</h1>
+          <h1 className="text-lg font-bold text-primary">Diplomatic History Routes</h1>
         </div>
 
         {/* Links */}
@@ -60,18 +62,26 @@ const Sidebar = ({ session }: { session: Session }) => {
         </div>
       </div>
 
-      {/* User Info */}
-      <div className="flex items-center gap-3 px-4 mt-6">
-        <Avatar>
-          <AvatarFallback className="bg-amber-100 text-primary font-semibold">
-            {getInitials(session?.user?.name || "IN")}
-          </AvatarFallback>
-        </Avatar>
+      {/* User Info with Logout Button */}
+      <div className="flex items-center justify-between px-4 mt-6">
+        <div className="flex items-center gap-3">
+          <Avatar>
+            <AvatarFallback className="bg-amber-100 text-primary font-semibold">
+              {getInitials(session?.user?.name || "IN")}
+            </AvatarFallback>
+          </Avatar>
 
-        <div className="flex flex-col max-md:hidden">
-          <p className="font-semibold text-dark-200">{session?.user?.name}</p>
-          <p className="text-xs text-light-500">{session?.user?.email}</p>
+          <div className="flex flex-col max-md:hidden">
+            <p className="font-semibold text-dark-200">{session?.user?.name}</p>
+            <p className="text-xs text-light-500">{session?.user?.email}</p>
+          </div>
         </div>
+        
+        <form action={logoutAction}>
+          <Button variant="outline" size="sm" className="h-8">
+            Logout
+          </Button>
+        </form>
       </div>
     </div>
   );
