@@ -23,6 +23,7 @@ export const signInWithCredentials = async (
   const { email, password } = params;
 
   try {
+    console.log("Starting sign in process for email:", email);
     const ip = (await headers()).get("x-forwarded-for") || "127.0.0.1";
     const { success } = await ratelimit.limit(ip);
 
@@ -31,11 +32,13 @@ export const signInWithCredentials = async (
       return { success: false, error: "Too many requests" };
     }
 
+    console.log("Calling NextAuth signIn...");
     const result = await signIn("credentials", {
       email,
       password,
       redirect: false,
     });
+    console.log("NextAuth signIn result:", result);
 
     if (!result) {
       console.error("No response received from signIn");
@@ -47,6 +50,7 @@ export const signInWithCredentials = async (
       return { success: false, error: result.error };
     }
 
+    console.log("Checking user role...");
     // Kullanıcı rolünü kontrol et
     const user = await db
       .select({
@@ -59,9 +63,11 @@ export const signInWithCredentials = async (
       .limit(1);
 
     if (user.length === 0) {
+      console.error("User not found after successful authentication");
       return { success: false, error: "User not found" };
     }
 
+    console.log("User role:", user[0].role);
     // Rol bazlı yönlendirme URL'lerini döndür
     if (user[0].role === "ADMIN") {
       console.log("Redirecting to admin page");

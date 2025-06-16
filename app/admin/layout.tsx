@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { db } from "@/database/drizzle";
 import { users } from "@/database/schema";
 import { eq } from "drizzle-orm";
-import Header from "@/components/admin/Header";
 import Sidebar from "@/components/admin/Sidebar";
 
 const Layout = async ({ children }: { children: ReactNode }) => {
@@ -26,8 +25,7 @@ const Layout = async ({ children }: { children: ReactNode }) => {
     <main className="flex min-h-screen w-full flex-row">
       <Sidebar session={session} />
 
-      <div className="admin-container">
-        <Header session={session} />
+      <div className="admin-container flex-1 w-full">
         {children}
       </div>
     </main>

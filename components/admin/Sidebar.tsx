@@ -91,12 +91,7 @@ const Sidebar = ({ session }: { session: Session }) => {
 
             {/* Dropdown menu (hover ile görünür) */}
             <div className="absolute left-full top-0 ml-2 w-40 bg-white border shadow-md rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10">
-              <Link href="/admin/locations/istanbul">
-                <div className="px-4 py-2 text-sm hover:bg-gray-100">İstanbul</div>
-              </Link>
-              <Link href="/admin/locations/ankara">
-                <div className="px-4 py-2 text-sm hover:bg-gray-100">Ankara</div>
-              </Link>
+              
             </div>
           </div>
         </div>
