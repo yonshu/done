@@ -54,25 +54,34 @@ const AuthForm = <T extends FieldValues>({
   });
 
   const handleSubmit: SubmitHandler<T> = async (data: T) => {
-    const result = await onSubmit(data);
+    try {
+      const result = await onSubmit(data);
 
-    if (result.success) {
-      toast({
-        title: "Success",
-        description: isSignIn
-          ? "You have successfully signed in."
-          : "You have successfully signed up.",
-      });
+      if (result.success) {
+        toast({
+          title: "Başarılı",
+          description: isSignIn
+            ? "Başarıyla giriş yaptınız."
+            : "Hesabınız başarıyla oluşturuldu.",
+        });
 
-      if (result.redirectUrl) {
-        router.push(result.redirectUrl);
+        if (result.redirectUrl) {
+          router.push(result.redirectUrl);
+        } else {
+          router.push("/");
+        }
       } else {
-        router.push("/");
+        toast({
+          title: isSignIn ? "Giriş Hatası" : "Kayıt Hatası",
+          description: result.error || "Bir hata oluştu. Lütfen tekrar deneyin.",
+          variant: "destructive",
+        });
       }
-    } else {
+    } catch (err) {
+      console.error("Form submission error:", err);
       toast({
-        title: `Error ${isSignIn ? "signing in" : "signing up"}`,
-        description: result.error ?? "An error occurred.",
+        title: "Hata",
+        description: "Bir hata oluştu. Lütfen daha sonra tekrar deneyin.",
         variant: "destructive",
       });
     }

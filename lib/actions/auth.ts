@@ -23,35 +23,36 @@ export const signInWithCredentials = async (
   const { email, password } = params;
 
   try {
-    console.log("Starting sign in process for email:", email);
-    const ip = (await headers()).get("x-forwarded-for") || "127.0.0.1";
-    const { success } = await ratelimit.limit(ip);
-
-    if (!success) {
-      console.error("Rate limit exceeded for IP:", ip);
-      return { success: false, error: "Too many requests" };
+    // Validate input
+    if (!email || !password) {
+      return { success: false, error: "Email ve şifre gereklidir" };
     }
 
-    console.log("Calling NextAuth signIn...");
+    // Rate limiting check
+    const ip = (await headers()).get("x-forwarded-for") || "127.0.0.1";
+    const { success: rateLimitSuccess } = await ratelimit.limit(ip);
+
+    if (!rateLimitSuccess) {
+      return { success: false, error: "Çok fazla deneme yaptınız. Lütfen daha sonra tekrar deneyin." };
+    }
+
+    // Attempt to sign in with NextAuth
     const result = await signIn("credentials", {
       email,
       password,
       redirect: false,
     });
-    console.log("NextAuth signIn result:", result);
 
+    // Handle NextAuth response
     if (!result) {
-      console.error("No response received from signIn");
-      return { success: false, error: "No response from authentication provider" };
+      return { success: false, error: "Kimlik doğrulama hatası" };
     }
 
     if (result.error) {
-      console.error("Authentication error:", result.error);
-      return { success: false, error: result.error };
+      return { success: false, error: "Geçersiz email veya şifre" };
     }
 
-    console.log("Checking user role...");
-    // Kullanıcı rolünü kontrol et
+    // Get user role for redirection
     const user = await db
       .select({
         id: users.id,
@@ -63,24 +64,20 @@ export const signInWithCredentials = async (
       .limit(1);
 
     if (user.length === 0) {
-      console.error("User not found after successful authentication");
-      return { success: false, error: "User not found" };
+      return { success: false, error: "Kullanıcı bulunamadı" };
     }
 
-    console.log("User role:", user[0].role);
-    // Rol bazlı yönlendirme URL'lerini döndür
-    if (user[0].role === "ADMIN") {
-      console.log("Redirecting to admin page");
-      return { success: true, redirectUrl: "/admin/" };
-    } else {
-      console.log("Redirecting to home page");
-      return { success: true, redirectUrl: "/" };
-    }
+    // Return success with appropriate redirect URL
+    return {
+      success: true,
+      redirectUrl: user[0].role === "ADMIN" ? "/admin/" : "/"
+    };
+
   } catch (error) {
-    console.error("SignIn threw an unexpected error:", error);
+    console.error("SignIn error:", error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : "Signin error (fetch failed or internal server error)" 
+      error: "Giriş yapılırken bir hata oluştu. Lütfen daha sonra tekrar deneyin."
     };
   }
 };
